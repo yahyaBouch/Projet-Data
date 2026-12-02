@@ -2,7 +2,7 @@
 import requests
 import json
 
-url = "https://api.agify.io?name=marie"
+url = "https://api.agify.io?name=Yahya"
 response = requests.get(url, timeout=10)
 response.raise_for_status()
 
