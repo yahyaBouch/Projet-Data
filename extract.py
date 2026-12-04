@@ -1,18 +1,13 @@
 import json
-import requests
+from api_avance import get_avec_retries
 
 
 def extraire(prenoms):
     resultats = []
     for prenom in prenoms:
-        try:
-            response = requests.get(
-                f"https://api.agify.io?name={prenom}", timeout=10
-            )
-            response.raise_for_status()
-            resultats.append(response.json())
-        except requests.exceptions.RequestException as e:
-            print(f"Erreur pour {prenom} :", e)
+        donnees = get_avec_retries("https://api.agify.io", params={"name": prenom})
+        if donnees:
+            resultats.append(donnees)
     return resultats
 
 
@@ -22,7 +17,10 @@ def sauvegarder(donnees, chemin):
 
 
 if __name__ == "__main__":
-    prenoms = ["marie", "lucas", "emma", "yahya"]
+    prenoms = ["marie"]
     donnees = extraire(prenoms)
-    sauvegarder(donnees, "data.json")
-    print(len(donnees), "prénoms sauvegardés")
+    if not donnees:
+        print("Aucune donnée récupérée : on ne sauvegarde rien")
+    else:
+        sauvegarder(donnees, "data.json")
+        print(len(donnees), "prénoms sauvegardés")
