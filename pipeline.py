@@ -1,7 +1,7 @@
 import subprocess
 import sys
 
-ETAPES = ["transformer.py", "charger.py"]
+ETAPES = ["collecter.py", "charger.py"]
 
 for etape in ETAPES:
     print("Lancement de", etape)
