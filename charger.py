@@ -72,6 +72,12 @@ if __name__ == "__main__":
     meteo = charger_dernier_brut("meteo")
     engine = get_engine()
     nb_stations = charger_stations(df, engine)
-    heure = charger_meteo(meteo, engine)
+    heure_meteo = pd.to_datetime(meteo["time"], utc=True).round("h")
+    ecart = abs(df["horodatage_utc"].max() - heure_meteo)
+    if ecart <= pd.Timedelta(hours=2):
+        heure = charger_meteo(meteo, engine)
+    else:
+        print("ATTENTION : météo trop ancienne (", ecart, "), relevés chargés sans météo")
+        heure = None
     nb_releves = charger_releves(df, heure, engine)
-    print(nb_stations, "stations,", nb_releves, "relevés traités, météo de", heure)
+    print(nb_stations, "stations,", nb_releves, "relevés traités, météo :", heure)
