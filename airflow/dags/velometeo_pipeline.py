@@ -18,9 +18,15 @@ with DAG(
         task_id="collecter",
         bash_command=f"cd {PROJET} && python collecter.py",
     )
+
+
+    verifier = BashOperator(
+        task_id="verifier",
+        bash_command=f"cd {PROJET} && python verifier.py",
+    ) 
     charger = BashOperator(
         task_id="charger",
         bash_command=f"cd {PROJET} && DB_HOST=host.docker.internal python charger.py",
     )
 
-    collecter >> charger
+    collecter >> verifier >> charger
