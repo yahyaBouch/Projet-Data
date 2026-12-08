@@ -1,27 +1,34 @@
-from transformer import transformer
+import sys
+
 import great_expectations as gx
 
+from transformer import transformer
+
 df = transformer()
-print(gx.__version__, df.shape)
+
 context = gx.get_context()
 source = context.data_sources.add_pandas("velometeo")
 asset = source.add_dataframe_asset("releves")
 batch_def = asset.add_batch_definition_whole_dataframe("tout_le_tableau")
 batch = batch_def.get_batch(batch_parameters={"dataframe": df})
-print("Batch prêt :", batch)
 
-regle = gx.expectations.ExpectColumnValuesToNotBeNull(column="num_bikes_available")
-resultat = batch.validate(regle)
-print("Règle respectée ?", resultat.success)
+REGLES = {
+    "station_id jamais vide": gx.expectations.ExpectColumnValuesToNotBeNull(column="station_id"),
+    "velos jamais vides": gx.expectations.ExpectColumnValuesToNotBeNull(column="num_bikes_available"),
+    "velos jamais negatifs": gx.expectations.ExpectColumnValuesToBeBetween(column="num_bikes_available", min_value=0),
+    "pas de doublon (station, horodatage)": gx.expectations.ExpectCompoundColumnsToBeUnique(column_list=["station_id", "horodatage_utc"]),
+}
 
-regle3 = gx.expectations.ExpectColumnValuesToBeBetween(column="num_bikes_available", min_value=0)
-resultat3 = batch.validate(regle3)
-print("Pas de vélos négatifs ?", resultat3.success)
+echecs = 0
+for nom, regle in REGLES.items():
+    resultat = batch.validate(regle)
+    etat = "OK" if resultat.success else "ECHEC"
+    print(f"[{etat}] {nom}")
+    if not resultat.success:
+        echecs += 1
 
-import sys
-
-if not resultat3.success:
-    print("ÉCHEC qualité : pipeline arrêté")
+if echecs:
+    print(f"{echecs} regle(s) en echec : pipeline arrete")
     sys.exit(1)
 
-print("Qualité OK")
+print("Qualite OK")
